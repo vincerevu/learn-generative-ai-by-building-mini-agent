@@ -50,29 +50,29 @@ You won't just learn how to call an API. You will learn how to build, test, eval
 05 Context Window & Chat Memory
 06 Structured Output & Validation
 
-### Phase 2 — Data, Search & Retrieval
-07 Document Loading & Text Processing
-08 Chunking Deep Dive
-09 Embeddings Deep Dive
-10 Keyword Search & BM25
-11 Vector Database with Qdrant
-12 Hybrid Search
+### Phase 2 — Tools & Agent Foundations
+07 Tool Calling (Function Calling)
+08 The Agent Loop (ReAct)
+09 Building the Mini Agent Architecture
+10 Advanced System Prompts & Guardrails
 
-### Phase 3 — RAG Systems
-13 Basic RAG Pipeline
-14 RAG Prompting & Grounding
-15 RAG Evaluation
-16 Advanced RAG
+### Phase 3 — Data, Search & Retrieval
+11 Document Loading & Text Processing
+12 Chunking Deep Dive
+13 Embeddings Deep Dive
+14 Keyword Search & BM25
+15 Vector Database with Qdrant
+16 Hybrid Search
 
-### Phase 4 — Tools & Agent Foundations
-17 Tool Calling Deep Dive
-18 Agent Loop from Scratch
-19 Planning & Task Decomposition
+### Phase 4 — RAG Systems
+17 Basic RAG Pipeline
+18 RAG Prompting & Grounding
+19 RAG Evaluation
+20 Advanced RAG
 
 ### Phase 5 — Frameworks for LLM Apps
-20 LangChain Essentials
-21 LangGraph Deep Dive
-22 Human Approval & Guardrails
+21 LangChain Essentials
+22 LangGraph Deep Dive
 
 ### Phase 6 — Memory, Skills & Personal Agent
 23 Long-term Memory

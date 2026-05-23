@@ -1,67 +1,244 @@
-# Lesson 01: Your First LLM API Call
+# Lesson 02 — LLM API Fundamentals
 
-## Goals
-By the end of this lesson, you will:
-- Understand how to communicate with an LLM via API.
-- Grasp the concept of `message roles` (system, user, assistant).
-- Understand key parameters: `token` and `temperature`.
-- Successfully call the API using LangChain and receive an AI response.
+## Learning Goals
 
-## Concept
-1. **API (Application Programming Interface)**: The window for your code to communicate with an AI model running in the cloud (or locally).
-2. **Message Roles**:
-   - `system`: Sets the context, personality, or rules for the AI.
-   - `user`: The question or request from you.
-   - `assistant`: The AI's response.
-3. **Token**: The basic unit of text that an LLM understands (not necessarily a word, could be syllables or characters). API pricing is usually based on tokens.
-4. **Temperature**: A parameter controlling the AI's "creativity".
-   - `0.0`: Extremely consistent and logical, less hallucination (good for coding/logic).
-   - `0.7 - 1.0`: Creative, diverse (good for writing/storytelling).
+After Lesson 02, you will be able to:
 
-## Mental model
-`User Input` -> `Message List [System, User]` -> `LLM API` -> `Assistant Message`
+- Call an LLM API using Python
+- Understand what a model is
+- Understand message roles: system, user, assistant
+- Understand chat completion request/response
+- Parse and read a response object
+- Log input/output
+- Handle basic API errors
+- Understand token usage, latency, and cost at a fundamental level
+- Build a reusable LLM client for future lessons
 
-## Code
-
-We will use LangChain because it standardizes communication across different LLMs.
-
-Create a file named `01_basic_llm.py` in the root of the project:
-
-```python
-from langchain_core.messages import SystemMessage, HumanMessage
-from langchain_openai import ChatOpenAI
-from src.config import settings
-
-# 1. Initialize the model using our config
-llm = ChatOpenAI(
-    api_key=settings.openai_api_key or "not-needed",
-    base_url=settings.openai_base_url,
-    model=settings.openai_model,
-    temperature=0.7 # Creativity level
-)
-
-# 2. Prepare the message list
-messages = [
-    SystemMessage(content="You are a friendly AI teacher. Explain complex concepts in the simplest way possible."),
-    HumanMessage(content="What is an LLM?")
-]
-
-# 3. Call the API and print the result
-print(f"Sending request to {settings.openai_model}...")
-response = llm.invoke(messages)
-
-print("\n--- RESULT ---")
-print(response.content)
+Final Output of this lesson:
+```text
+User enters a question via terminal
+↓
+Python sends messages to the LLM API
+↓
+LLM returns a response
+↓
+App prints the answer + basic metadata
 ```
 
-## Common bugs
-- `AuthenticationError`: Wrong API Key. Check your `.env` file.
-- `ConnectionError`: If you configured `OPENAI_BASE_URL` to point locally but forgot to start your local server (Ollama/LM Studio).
+---
 
-## Checkpoint
-- You have successfully created `01_basic_llm.py`.
-- Running `python 01_basic_llm.py` gives a successful AI response.
-- The output displays clearly in the terminal.
+## 1. Core Concepts
 
-## Next lesson
-Lesson 02: Basic Prompt Engineering.
+### 1.1 What is an LLM API?
+
+An LLM API is how our program communicates with a Large Language Model.
+Instead of chatting on a web UI, we send requests using code.
+
+Flow:
+```text
+Python App
+↓
+LLM Provider API
+↓
+Model
+↓
+Response
+```
+
+### 1.2 What is a Model?
+
+A model is the AI engine that processes our request.
+
+Example config:
+```env
+OPENAI_MODEL=gpt-4o-mini
+```
+
+Important considerations:
+- Different models have different qualities
+- Different speeds
+- Different prices
+- Different context windows
+- Different capabilities (reasoning/tool/structured output)
+
+### 1.3 What is Chat Completion?
+
+Chat completion is an API format that takes a list of messages and returns the assistant's next message.
+
+Input:
+```python
+messages = [
+    {"role": "system", "content": "You are a helpful AI tutor."},
+    {"role": "user", "content": "Explain LLM simply."}
+]
+```
+
+Output:
+```python
+assistant_message = response.choices[0].message.content
+```
+
+### 1.4 Message roles
+
+| Role        | Meaning                             | Example                       |
+| ----------- | ----------------------------------- | ----------------------------- |
+| `system`    | Sets rules/behavior for the assistant | “You are a helpful AI tutor.” |
+| `user`      | Message from the user              | “Explain RAG.”                |
+| `assistant` | Previous answer from the AI         | “RAG means…”                  |
+
+In this lesson we primarily use: `system + user`
+However, you should know about `assistant` to prepare for Chat Memory in later lessons.
+
+### 1.5 What is a Token?
+
+A token is the text unit that the model processes. A word can be one or multiple tokens.
+
+You need to understand:
+- `input tokens` = tokens in the prompt/messages sent
+- `output tokens` = tokens generated by the model
+- `total tokens` = input + output
+
+Tokens directly impact cost, latency, context window, and max output length. In this lesson, we only need to read the `usage` metadata if the provider returns it.
+
+### 1.6 What is Latency?
+
+Latency is the time from sending the request to receiving the response.
+We need to log: `start_time`, `end_time`, `latency_ms`.
+In production, latency is a critical metric.
+
+### 1.7 Basic Cost
+
+LLM APIs typically charge based on the number of input/output tokens.
+We don't need exact cost calculations yet, but logging token usage prepares us for observability later.
+
+### 1.8 Error handling
+
+Common errors include:
+- Missing API key
+- Invalid API key
+- Rate limit
+- Timeout
+- Network error
+- Model not found
+- Insufficient quota
+
+We need to build a wrapper with basic error handling so the app doesn't crash ungracefully.
+
+---
+
+## 2. What We Build in Lesson 02
+
+### 2.1 Update `requirements.txt`
+Add: `openai>=1.0.0` and `rich>=13.0.0`
+
+### 2.2 Update `.env` (copy from `.env.example`)
+```env
+APP_NAME=Mini LLM Engineer
+APP_ENV=development
+
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-4o-mini
+```
+
+### 2.3 Create `src/llm/openai_client.py`
+Goal: Group OpenAI logic into a separate module (See project files for code).
+This module defines an `LLMResponse` dataclass and an `OpenAIClient` wrapper that handles usage and latency tracking.
+
+### 2.4 Update `src/main.py`
+Build a basic CLI app that calls the `chat` function from `OpenAIClient` and uses `rich` to print the output beautifully.
+
+---
+
+## 3. Operational Flow
+
+```text
+python -m src.main
+↓
+User inputs question
+↓
+main.py builds messages
+↓
+OpenAIClient.chat() sends request
+↓
+OpenAI API returns response
+↓
+App parses assistant message
+↓
+App prints answer + metadata
+```
+
+---
+
+## 4. Experiments
+
+### Experiment 1 — Change the system message
+Run the same question with 2 different system prompts:
+- `You are a friendly AI tutor.`
+- `You are a strict senior software engineer.`
+
+Observe: Does the tone change? Detail level? Explanation style?
+
+### Experiment 2 — Change the model
+Change `.env`: `OPENAI_MODEL=gpt-4o-mini` to a different model (if you use other APIs or local).
+Compare: latency, quality, answer length.
+
+### Experiment 3 — Log latency
+Call the same prompt 3 times. Record: `run_id`, `model`, `latency_ms`, `response_length`.
+Goal: Understand that LLM APIs have varying latency per request.
+
+### Experiment 4 — Limit `max_tokens`
+Try modifying code with `max_tokens=50` and `max_tokens=300`.
+Observe: Is the output cut off? Is the answer complete?
+
+---
+
+## 5. Common bugs
+
+### Bug 1 — Missing API key
+- Error: `ValueError: Missing OPENAI_API_KEY`
+- Fix: Add `OPENAI_API_KEY` to your `.env` file.
+
+### Bug 2 — Missing package
+- Error: `ModuleNotFoundError: No module named 'openai'`
+- Fix: Run `pip install -r requirements.txt`.
+
+### Bug 3 — Import error
+- Error: `ModuleNotFoundError: No module named 'src'`
+- Fix: Run the script using `python -m src.main` from the project root directory.
+
+### Bug 4 — Wrong API key
+- Error: `AuthenticationError`
+- Fix: Double check your API key in the `.env` file.
+
+### Bug 5 — Out of quota / rate limit
+- Error: `RateLimitError` or `Insufficient quota`
+- Fix: Check your account billing/quota. Wait and retry.
+
+---
+
+## 6. Checkpoint
+
+Before moving to the next lesson, ensure you can:
+- [ ] Explain what an LLM API is
+- [ ] Explain what a model is
+- [ ] Explain what chat completion means
+- [ ] Understand `system`, `user`, and `assistant` roles
+- [ ] Understand input/output tokens
+- [ ] Understand why token usage matters
+- [ ] Understand what latency means
+- [ ] Add `openai` to `requirements.txt`
+- [ ] Add `OPENAI_API_KEY` and `OPENAI_MODEL` to `.env`
+- [ ] Create `src/llm/openai_client.py`
+- [ ] Build messages with `system` and `user`
+- [ ] Call the LLM API successfully using Python
+- [ ] Read the response object
+- [ ] Print metadata such as model, latency, and token usage
+- [ ] Run the CLI app successfully and get an answer.
+
+---
+
+## 7. Next Lesson
+
+After Lesson 02 comes: **Lesson 03 — Generation Parameters Deep Dive**
+
+This lesson only provided a basic introduction. Next, we will dive deep into `temperature`, `top_p`, `max_tokens`, `stop sequences`, `frequency_penalty`, etc.

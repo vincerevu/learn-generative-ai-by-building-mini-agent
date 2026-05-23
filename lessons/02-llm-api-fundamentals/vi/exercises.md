@@ -1,9 +1,57 @@
-# Bài tập Lesson 01
+# Bài tập Lesson 02
 
-1. Trong file `01_basic_llm.py`, hãy thử đổi nội dung của `SystemMessage` thành: `"Bạn là một trợ lý ảo cọc cằn, luôn trả lời câu hỏi một cách mỉa mai nhưng vẫn đúng sự thật."`.
-2. Thay đổi `HumanMessage` thành `"1 cộng 1 bằng mấy?"`.
-3. Chạy lại script và quan sát xem AI đã nhập vai như thế nào.
-4. **Mở rộng:** Thử thay đổi tham số `temperature=0.0` và chạy lại nhiều lần để xem kết quả có bị thay đổi không. Làm tương tự với `temperature=1.0` để xem AI có "sáng tạo" (hoặc nói nhảm) hơn không.
+## Exercise 1 — Tạo `ask_llm()`
+Tạo helper function:
+```python
+def ask_llm(user_message: str) -> str:
+    ...
+```
+Function này dùng `OpenAIClient` bên trong và chỉ trả về text (string) thay vì object `LLMResponse`.
 
-*Gợi ý:*
-Role `system` chính là nơi quyền lực nhất để bạn "định hình" tính cách, giọng điệu và cách hành xử của AI Agent.
+## Exercise 2 — Thêm metadata logging
+Sửa đổi ứng dụng của bạn để in ra console các thông tin sau:
+- model
+- latency_ms
+- input_tokens (prompt_tokens)
+- output_tokens (completion_tokens)
+- total_tokens
+
+## Exercise 3 — Tạo file log JSONL
+Mỗi lần gọi LLM, tự động lưu một dòng (dạng JSON) vào file: `examples/outputs/llm_calls.jsonl`
+
+Format mẫu:
+```json
+{
+  "user_message": "Explain LLM simply",
+  "model": "gpt-4o-mini",
+  "latency_ms": 1200,
+  "usage": {
+    "prompt_tokens": 20,
+    "completion_tokens": 100,
+    "total_tokens": 120
+  },
+  "answer": "..."
+}
+```
+
+## Exercise 4 — CLI loop
+Cập nhật `src/main.py` để dùng vòng lặp `while True`, cho phép user hỏi nhiều câu liên tục:
+```text
+Ask: ...
+Assistant: ...
+
+Ask: ...
+Assistant: ...
+
+Ask: exit
+Goodbye!
+```
+*Lưu ý:* Ở bài này chưa cần memory, mỗi câu hỏi gửi lên LLM vẫn hoàn toàn độc lập với các câu trước đó.
+
+## Exercise 5 — Error-friendly CLI
+Thêm `try...except` block trong `src/main.py`.
+Nếu thiếu API key hoặc gọi API bị lỗi, thay vì crash app với cái stack trace dài ngoằng, hãy in một message dễ hiểu.
+Ví dụ:
+```text
+Could not call LLM API. Please check your API key or network connection.
+```

@@ -124,6 +124,28 @@ Các lỗi cần nhắc:
 
 Cần build wrapper có xử lý lỗi cơ bản, không để crash vô nghĩa.
 
+### 1.9 Tính không lưu trạng thái (Statelessness) ⚠️
+
+LLM API là **Stateless** (không lưu trạng thái). Mỗi request gửi đi là một phiên hoàn toàn độc lập, API không hề lưu lại lịch sử chat của bạn. Để AI "nhớ" câu hỏi trước đó, ta phải chủ động gửi lại toàn bộ lịch sử chat vào danh sách `messages` mỗi lần gọi API.
+
+### 1.10 Streaming vs Blocking
+
+- **Blocking (Đồng bộ):** User phải đợi model sinh xong 100% câu trả lời thì app mới nhận được kết quả (như code trong Lesson này).
+- **Streaming:** Trả về từng chữ ngay khi model sinh ra (giống hiệu ứng gõ phím trên ChatGPT). Kỹ thuật này giúp giảm Perceived Latency (độ trễ cảm nhận) cực kỳ hiệu quả.
+
+### 1.11 Instruction-Tuned vs Base Models
+
+Tại sao lại gọi là `chat.completions`? Vì các model ta dùng (như `gpt-4o-mini`) là **Instruction-Tuned Models** — được huấn luyện đặc biệt để đóng vai (roleplay) và tuân thủ `system prompt`. Chúng khác với các **Base Models** ngày xưa vốn chỉ biết dự đoán từ tiếp theo của một đoạn văn bản.
+
+### 1.12 Temperature (Preview)
+
+Tham số điều khiển độ "sáng tạo" của câu trả lời (từ 0.0 đến 1.0). Ở bài này ta tạm để `0.7` cho kết quả tự nhiên. Chúng ta sẽ tìm hiểu cực kỳ sâu về nó ở ngay Lesson 03.
+
+### 1.13 Production Note: Bảo mật API Key
+
+- **KHÔNG BAO GIỜ** in API Key ra terminal hay commit lên GitHub.
+- Hãy thiết lập **Usage Limits (Budget limit)** trên dashboard của OpenAI để phòng trường hợp code bị lỗi vòng lặp vô hạn (infinite loop) gây tốn tiền oan.
+
 ---
 
 ## 2. Code cần build trong Lesson 02

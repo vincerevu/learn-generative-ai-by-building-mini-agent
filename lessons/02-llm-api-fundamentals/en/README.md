@@ -124,6 +124,28 @@ Common errors include:
 
 We need to build a wrapper with basic error handling so the app doesn't crash ungracefully.
 
+### 1.9 The Stateless Nature of LLM APIs ⚠️
+
+LLM APIs are **Stateless**. Each request sent is a completely independent session; the API does not store your chat history. For the AI to "remember" previous questions, we must actively send the entire chat history in the `messages` list with every API call.
+
+### 1.10 Streaming vs Blocking
+
+- **Blocking (Synchronous):** The user has to wait until the model generates 100% of the answer before the app receives the result (as seen in the code for this lesson).
+- **Streaming:** Returns each word the moment the model generates it (like the typing effect on ChatGPT). This technique significantly reduces Perceived Latency.
+
+### 1.11 Instruction-Tuned vs Base Models
+
+Why do we call it `chat.completions`? Because the models we use (like `gpt-4o-mini`) are **Instruction-Tuned Models** — specially trained to roleplay and strictly follow the `system prompt`. They differ from older **Base Models**, which only knew how to predict the next word of a text snippet.
+
+### 1.12 Temperature (Preview)
+
+A parameter that controls the "creativity" of the response (from 0.0 to 1.0). In this lesson, we temporarily set it to `0.7` for natural-sounding results. We will dive deep into this parameter in Lesson 03.
+
+### 1.13 Production Note: API Key Security
+
+- **NEVER** print your API Key to the terminal or commit it to GitHub.
+- Set up **Usage Limits (Budget limits)** on your OpenAI dashboard to prevent accidental massive charges if your code ever enters an infinite loop.
+
 ---
 
 ## 2. What We Build in Lesson 02

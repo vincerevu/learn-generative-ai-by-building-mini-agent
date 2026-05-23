@@ -1,0 +1,23 @@
+# Core
+openai>=1.14.0
+python-dotenv>=1.0.0
+pydantic>=2.6.0
+
+# LLM App & Agent
+langchain>=0.1.12
+langgraph>=0.0.26
+langchain-openai>=0.0.8
+
+# RAG & Embeddings
+qdrant-client>=1.8.0
+sentence-transformers>=2.5.0
+pypdf>=4.1.0
+
+# Backend & UI
+fastapi>=0.110.0
+uvicorn>=0.28.0
+streamlit>=1.32.0
+
+# Tooling
+pytest>=8.1.0
+ruff>=0.3.3
